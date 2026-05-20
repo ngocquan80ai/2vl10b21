@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Học liệu Tương tác: Bài 21 - Quy tắc Moment lực và Chiếc bập bênh</title>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vuedraggable@4.1.0/dist/vuedraggable.umd.min.js"></script>
+
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            startup: { typeset: false } 
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        .animate-fade-in { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        [v-cloak] { display: none; }
+    </style>
+</head>
+
+<body class="bg-purple-50 p-4 md:p-8 font-sans min-h-screen text-gray-800">
+    <div id="app" v-cloak class="max-w-6xl mx-auto bg-white rounded-xl shadow-xl overflow-hidden p-6 md:p-8 border border-purple-100">
+        
+        <h1 class="text-3xl font-extrabold text-center text-purple-700 mb-2 uppercase tracking-wide">
+            BÀI 21: QUY TẮC MOMENT LỰC - CÂN BẰNG ĐÒN BẨY BẬP BÊNH
+        </h1>
+        <p class="text-center text-gray-500 mb-8 font-medium">Vật lí 10 - Chương IV: Mở đầu về động lực học vật rắn</p>
+
+        <div class="flex flex-wrap border-b-2 border-purple-200 mb-6 gap-1 bg-purple-50/50 rounded-t-lg">
+            <button v-for="tab in tabs" :key="tab.id" @click="switchTab(tab.id)"
+                :class="['px-6 py-4 font-bold text-lg transition-all duration-300', 
+                         currentTab === tab.id ? 'bg-purple-600 text-white shadow-md' : 'text-gray-600 hover:bg-purple-100 hover:text-purple-800']">
+                {{ tab.name }}
+            </button>
+        </div>
+
+        <div class="min-h-[500px]">
+
+            <div v-show="currentTab === 'tab1'" class="animate-fade-in">
+                <h2 class="text-2xl font-bold mb-4 text-purple-800 border-l-4 border-purple-600 pl-3">Thử thách Phán đoán Chiều xu hướng quay đòn bẩy</h2>
+                <p class="mb-6 text-gray-700 text-lg">Yêu cầu cần đạt cốt lõi là xác định chuẩn xác xu hướng làm quay của lực quanh trục cố định ở tâm. Hãy kéo các thẻ tình huống tác dụng lực ở cột phải thả vào đúng vùng chiều quay tương ứng ở cột trái.</p>
+                
+                <div class="flex flex-col md:flex-row gap-8">
+                    <div class="w-full md:w-1/2 flex flex-col gap-5">
+                        <h3 class="font-bold text-xl border-b-2 border-purple-200 pb-2 text-purple-600">Các chiều hướng quay</h3>
+                        <div v-for="zone in conceptZones" :key="zone.id" 
+                             class="p-4 rounded-xl border-2 transition-colors duration-300 bg-slate-50"
+                             :class="getZoneColor(zone)">
+                            <div class="font-bold mb-3 text-base text-gray-800" v-html="zone.title"></div>
+                            <draggable v-model="zone.items" group="physics21seesaw" item-key="id" @end="triggerMathJax"
+                                class="min-h-[100px] bg-white rounded-lg border-dashed border-2 border-gray-400 p-2 flex flex-col gap-2 justify-center shadow-inner">
+                                <template #item="{element}">
+                                    <div class="p-3 bg-white shadow-md rounded border border-purple-200 cursor-grab active:cursor-grabbing text-left font-medium text-purple-950">
+                                        {{ element.text }}
+                                    </div>
+                                </template>
+                            </draggable>
+                        </div>
+                    </div>
+
+                    <div class="w-full md:w-1/2 flex flex-col gap-5">
+                        <h3 class="font-bold text-xl border-b-2 border-amber-200 pb-2 text-amber-600">Ngân hàng tình huống lực (Xáo trộn)</h3>
+                        <div class="bg-amber-50 p-6 rounded-xl min-h-[350px] border border-amber-200 shadow-inner">
+                            <draggable v-model="formulaBank" group="physics21seesaw" item-key="id" @end="triggerMathJax"
+                                class="flex flex-col gap-4 min-h-[250px]">
+                                <template #item="{element}">
+                                    <div class="p-4 bg-white shadow-md rounded-lg border-l-4 border-amber-500 cursor-grab active:cursor-grabbing hover:bg-amber-100 font-medium text-base transition-colors">
+                                        {{ element.text }}
+                                    </div>
+                                </template>
+                            </draggable>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div v-show="currentTab === 'tab2'" class="animate-fade-in text-lg text-gray-800 leading-relaxed space-y-6">
+                <h2 class="text-2xl font-bold text-purple-800 border-l-4 border-purple-600 pl-3">Khung lý thuyết Quy tắc Moment lực</h2>
+                
+                <div class="bg-purple-50 p-5 rounded-lg border border-purple-200">
+                    <h3 class="text-xl font-bold text-purple-700 mb-2">1. Phát biểu nội dung Quy tắc Moment lực</h3>
+                    <blockquote class="border-l-4 border-purple-500 pl-4 italic text-gray-700 my-2 bg-white/60 p-3 rounded shadow-sm">
+                        Muốn cho một vật có trục quay cố định ở trạng thái cân bằng tĩnh học nằm ngang ổn định, thì tổng các moment lực có xu hướng làm vật quay theo chiều kim đồng hồ phải bằng tổng các moment lực có xu hướng làm vật quay ngược chiều kim đồng hồ.
+                    </blockquote>
+                    <p class="mt-3">Phương trình toán học tổng quát biểu diễn điều kiện cân bằng tĩnh lượng:</p>
+                    <div class="text-center my-3 bg-white p-3 rounded shadow-sm inline-block w-full text-xl font-semibold text-purple-900">
+                        $$ \sum M_{\text{xuôi}} = \sum M_{\text{ngược}} $$
+                    </div>
+                    <div class="text-center my-1 bg-white p-2 rounded shadow-sm inline-block w-full text-lg font-medium text-slate-700">
+                        $$ F_1 \cdot d_1 + F_2 \cdot d_2 = F_3 \cdot d_3 + F_4 \cdot d_4 $$
+                    </div>
+                </div>
+
+                <div class="bg-indigo-50 p-5 rounded-lg border border-indigo-200">
+                    <h3 class="text-xl font-bold text-indigo-700 mb-2">2. Ứng dụng thực tế vào mô hình đòn bẩy chiếc Bập bênh</h3>
+                    <p class="mb-2">Khảo sát chiếc bập bênh phẳng công viên có trục quay đi qua điểm chính tâm đối xứng:</p>
+                    <ul class="list-disc pl-6 space-y-1 font-medium text-slate-700 text-base">
+                        <li>Hành khách ngồi phía bên Trái có khối lượng $m_1$, khoảng cách cách tâm là $d_1$: Sinh ra moment quay $\vec{M}_1$ có xu hướng xoay thanh đòn ngược chiều kim đồng hồ.</li>
+                        <li>Hành khách ngồi phía bên Phải có khối lượng $m_2$, khoảng cách cách tâm là $d_2$: Sinh ra moment quay $\vec{M}_2$ có xu hướng xoay thanh đòn xuôi chiều kim đồng hồ.</li>
+                    </ul>
+                    <p class="mt-3">Rút gọn phương trình cân bằng đòn bẩy bập bênh nằm ngang triệt tiêu gia tốc trọng trường $g$:</p>
+                    <div class="text-center my-3 bg-white p-3 rounded shadow-sm inline-block w-full text-xl font-semibold text-indigo-900">
+                        $$ M_1 = M_2 \Rightarrow (m_1 \cdot g) \cdot d_1 = (m_2 \cdot g) \cdot d_2 \Rightarrow m_1 \cdot d_1 = m_2 \cdot d_2 $$
+                    </div>
+                </div>
+            </div>
+
+            <div v-show="currentTab === 'tab3'" class="animate-fade-in">
+                <h2 class="text-2xl font-bold mb-2 text-purple-800 border-l-4 border-purple-600 pl-3">Khảo sát Mô phỏng Cán cân Đòn bẩy Bập bênh</h2>
+                <p class="mb-6 text-gray-700 text-lg">Trực quan hóa quy tắc moment qua đồ thị cột đối xứng. Hãy kéo dịch chuyển khối lượng và khoảng cách vị trí ngồi của hai người hai bên để quan sát hai cột trị số moment nhảy số real-time. Khi hai cột đạt đồng độ cao, chiếc bập bênh sẽ đạt trạng thái cân bằng tuyệt đối.</p>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-1 bg-slate-50 p-6 rounded-xl border border-slate-300 shadow-sm flex flex-col gap-5 justify-center">
+                        <h3 class="font-bold text-xl text-gray-800 border-b pb-2">Thông số điều khiển</h3>
+                        
+                        <div class="bg-blue-50 p-3 rounded-lg border border-blue-200">
+                            <p class="font-bold text-blue-800 mb-2 text-sm uppercase">Phía bên Trái (M ngược)</p>
+                            <div class="mb-3">
+                                <label class="flex justify-between text-xs font-semibold text-gray-600 mb-1">
+                                    <span>Khối lượng m1:</span> <span class="font-bold text-blue-900">{{ m1_left }} kg</span>
+                                </label>
+                                <input type="range" v-model.number="m1_left" @input="updateChartRealtime" min="20" max="80" step="5" class="w-full h-2 bg-blue-200 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                            <div>
+                                <label class="flex justify-between text-xs font-semibold text-gray-600 mb-1">
+                                    <span>Khoảng cách d1:</span> <span class="font-bold text-blue-900">{{ d1_left }} m</span>
+                                </label>
+                                <input type="range" v-model.number="d1_left" @input="updateChartRealtime" min="0.5" max="2.0" step="0.1" class="w-full h-2 bg-blue-200 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                        </div>
+
+                        <div class="bg-red-50 p-3 rounded-lg border border-red-200">
+                            <p class="font-bold text-red-800 mb-2 text-sm uppercase">Phía bên Phải (M xuôi)</p>
+                            <div class="mb-3">
+                                <label class="flex justify-between text-xs font-semibold text-gray-600 mb-1">
+                                    <span>Khối lượng m2:</span> <span class="font-bold text-red-900">{{ m2_right }} kg</span>
+                                </label>
+                                <input type="range" v-model.number="m2_right" @input="updateChartRealtime" min="20" max="80" step="5" class="w-full h-2 bg-red-200 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                            <div>
+                                <label class="flex justify-between text-xs font-semibold text-gray-600 mb-1">
+                                    <span>Khoảng cách d2:</span> <span class="font-bold text-red-900">{{ d2_right }} m</span>
+                                </label>
+                                <input type="range" v-model.number="d2_right" @input="updateChartRealtime" min="0.5" max="2.0" step="0.1" class="w-full h-2 bg-red-200 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                        </div>
+
+                        <div class="text-center p-3 font-bold rounded-lg border text-base"
+                             :class="isBalanced ? 'bg-green-100 border-green-400 text-green-800' : 'bg-amber-100 border-amber-400 text-amber-800'">
+                            {{ isBalanced ? '✓ BẬP BÊNH CÂN BẰNG NẰM NGANG' : '✗ BẬP BÊNH BỊ NGHIÊNG LỆCH TRỤC' }}
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-2 bg-white p-4 rounded-xl border border-gray-200 shadow-md">
+                        <div class="relative w-full h-[410px]">
+                            <canvas id="seesawChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div v-show="currentTab === 'tab4'" class="animate-fade-in">
+                <h2 class="text-2xl font-bold mb-4 text-purple-800 border-l-4 border-purple-600 pl-3">Trắc nghiệm tư duy Cân bằng đòn bẩy chất điểm</h2>
+                <p class="mb-6 text-gray-700 text-lg">Hệ thống câu hỏi ma trận phân tách quét đủ từ Nhận biết đến Vận dụng cao. Các phản hồi 2x2 thông minh bóc tách trực diện lỗi ngộ nhận khối lượng và định hình bản chất cánh tay đòn lượng số.</p>
+                
+                <div class="flex flex-col gap-8">
+                    <div v-for="(q, qIndex) in quizData" :key="q.id" class="bg-white p-6 rounded-xl border shadow-sm border-gray-200">
+                        <span class="inline-block px-4 py-1 bg-purple-100 text-purple-800 text-sm font-bold rounded-full mb-3 shadow-sm">
+                            Mức độ: {{ q.level }}
+                        </span>
+                        
+                        <p class="text-xl font-bold mb-4 text-gray-800 leading-snug" v-html="q.question"></p>
+                        
+                        <div v-if="q.type === 'choice'" class="flex flex-col gap-3">
+                            <div v-for="option in q.options" :key="option.id"
+                                 @click="selectOption(q, option)"
+                                 :class="['p-4 border-2 rounded-lg cursor-pointer transition-all duration-200 text-lg', getOptionClass(q, option)]">
+                                <span class="font-bold mr-3 bg-white px-2 py-1 rounded shadow-sm">{{ option.id }}</span> 
+                                <span v-html="option.text"></span>
+                            </div>
+                            
+                            <div v-if="q.selectedOption" 
+                                 :class="['mt-4 p-5 rounded-lg border-l-4 animate-fade-in text-lg shadow-inner', 
+                                          q.selectedOption.isCorrect ? 'bg-green-50 border-green-500 text-green-900' : 'bg-orange-50 border-orange-500 text-orange-900']">
+                                <p class="font-bold mb-1">{{ q.selectedOption.isCorrect ? '🎉 Tuyệt vời!' : '💡 Phân tích lỗi ngộ nhận bẫy tư duy:' }}</p>
+                                <p v-html="q.selectedOption.feedback"></p>
+                            </div>
+                        </div>
+
+                        <div v-if="q.type === 'input'" class="flex flex-col gap-4">
+                            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 bg-slate-50 p-5 rounded-lg border border-gray-200">
+                                <label class="font-bold text-gray-700 text-lg">Nhập đáp án số học:</label>
+                                <input type="text" v-model="q.studentAnswer" placeholder="Ví dụ: 0,24" 
+                                       class="p-3 border-2 border-gray-400 rounded-lg text-lg w-full sm:w-64 focus:outline-none focus:border-purple-500 font-bold text-center tracking-wider shadow-sm">
+                                <button @click="checkInput(q)" class="px-8 py-3 bg-purple-600 text-white font-bold rounded-lg hover:bg-purple-700 transition-colors text-lg shadow-md w-full sm:w-auto">
+                                    Nộp bài chấm điểm
+                                </button>
+                            </div>
+                            
+                            <div v-if="q.isAnswered" 
+                                 :class="['mt-2 p-5 rounded-lg border-l-4 animate-fade-in text-lg shadow-inner', 
+                                          q.isCorrect ? 'bg-green-50 border-green-500 text-green-900' : 'bg-orange-50 border-orange-500 text-orange-900']">
+                                <p class="font-bold mb-1">{{ q.isCorrect ? '🎉 Chúc mừng bạn làm bài hoàn hảo!' : '💡 Hướng dẫn lập luận vật lý:' }}</p>
+                                <p v-html="q.isCorrect ? q.feedbackSuccess : q.feedbackError"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const app = Vue.createApp({
+            data() {
+                return {
+                    tabs: [
+                        { id: 'tab1', name: '1. Khởi động' },
+                        { id: 'tab2', name: '2. Lý thuyết cốt lõi' },
+                        { id: 'tab3', name: '3. Mô phỏng Bập bênh' },
+                        { id: 'tab4', name: '4. Đánh giá Năng lực' }
+                    ],
+                    currentTab: 'tab1',
+
+                    // Khai báo cấu trúc mảng logic Kéo - Thả phân loại Tab 1
+                    conceptZones: [
+                        { id: 'quay_xuoi_kdh', title: 'Vùng véc-tơ lực làm vật quay <b>Xuôi chiều kim đồng hồ</b>', items: [] },
+                        { id: 'quay_nguoc_kdh', title: 'Vùng véc-tơ lực làm vật quay <b>Ngược chiều kim đồng hồ</b>', items: [] }
+                    ],
+                    formulaBank: [
+                        { id: 'force_case_1', text: 'Tác dụng một lực ấn có phương thẳng đứng hướng từ trên xuống dưới vào đầu bên PHẢI của thanh đòn bẩy.', matchId: 'quay_xuoi_kdh' },
+                        { id: 'force_case_2', text: 'Tác dụng một lực kéo có phương thẳng đứng hướng từ dưới lên trên vào đầu bên TRÁI của thanh đòn bẩy.', matchId: 'quay_xuoi_kdh' },
+                        { id: 'force_case_3', text: 'Tác dụng một lực ấn có phương thẳng đứng hướng từ trên xuống dưới vào đầu bên TRÁI của thanh đòn bẩy.', matchId: 'quay_nguoc_kdh' },
+                        { id: 'force_case_4', text: 'Tác dụng một lực kéo có phương thẳng đứng hướng từ dưới lên trên vào đầu bên PHẢI của thanh đòn bẩy.', matchId: 'quay_nguoc_kdh' }
+                    ],
+
+                    // Khai báo biến phản ứng động học cho mô phỏng bập bênh Tab 3
+                    m1_left: 40.0,       
+                    d1_left: 1.5,        
+                    m2_right: 60.0,      
+                    d2_right: 1.0,       
+                    g_gravity: 10.0,     
+                    myChart: null,
+
+                    // Hệ thống câu hỏi ma trận chống ngộ nhận 2x2 Tab 4
+                    quizData: [
+                        {
+                            id: 1, level: 'Nhận biết', type: 'choice',
+                            question: 'Muốn cho một vật có trục quay cố định ở trạng thái cân bằng tĩnh học nằm ngang ổn định, quy tắc moment lực đòi hỏi điều kiện tổng quát gì?',
+                            options: [
+                                { id: 'A', text: 'Tổng độ lớn của các lực tác dụng hướng hướng lên trên phải cân bằng bằng độ lớn của các lực hướng thẳng đứng xuống dưới.', isCorrect: false, feedback: '<b>Lỗi nhầm điều kiện tịnh tiến:</b> Đây là điều kiện cân bằng tĩnh chống dịch chuyển khối tâm chất điểm, quy tắc moment cân bằng vật rắn đòi hỏi triệt tiêu xu hướng chuyển động quay tròn.' },
+                                { id: 'B', text: 'Tổng các moment lực có xu hướng làm vật quay theo chiều kim đồng hồ phải bằng tổng các moment lực làm vật quay ngược chiều kim đồng hồ.', isCorrect: true, feedback: '<b>Chính xác tuyệt đối!</b> Quy tắc moment lực quy định: Trạng thái cân bằng tĩnh học đòi hỏi tổng các moment làm vật quay xuôi chiều phải bằng tổng các moment làm vật quay ngược chiều: $\\sum M_{\\text{xuôi}} = \\sum M_{\\text{ngược}}$.' },
+                                { id: 'C', text: 'Tất cả các cường độ lực thành phần cơ học tác dụng vào hai bên vật rắn bắt buộc phải có độ lớn đại số bằng nhau.', isCorrect: false, feedback: '<b>Lỗi ngộ nhận đồng lượng lực:</b> Các lực tác dụng có thể có trị số hoàn toàn chênh lệch khác nhau, nhưng nếu biết điều chỉnh độ dài khoảng cách cánh tay đòn hợp lý thì hệ thống vẫn thăng bằng nằm ngang.' },
+                                { id: 'D', text: 'Khoảng cách cánh tay đòn của lực bên trái luôn luôn bằng chiều dài cánh tay đòn của lực bên phải.', isCorrect: false, feedback: '<b>Lỗi thiếu cấu trúc cường độ:</b> Khoảng cách bằng nhau chưa đủ, moment còn là tích số của lực $F$. Nếu một bên ngồi người nặng hơn thì hệ thống vẫn đổ nghiêng đổ sụp ngay lập tức.' }
+                            ],
+                            selectedOption: null
+                        },
+                        {
+                            id: 2, level: 'Thông hiểu', type: 'choice',
+                            question: 'Một người bố có thân hình to béo và một người con nhỏ gầy gò muốn cùng nhau chơi trò bập bênh thăng bằng phẳng ở công viên. Để chiếc bập bênh có thể nằm ngang cân bằng tĩnh học, hai bố con cần phải lựa chọn vị trí ngồi đối với trục quay ở chính giữa như thế nào là đúng bản chất Vật lý?',
+                            options: [
+                                { id: 'A', text: 'Người bố có sức nặng lớn hơn bắt buộc phải ngồi xa trục quay hơn hẳn so với vị trí ngồi của người con gầy.', isCorrect: false, feedback: '<b>BẪY ĐÒN BẨY KINH ĐIỂN — Lỗi lật cán cân:</b> Người bố đã có trọng lượng cơ thể khổng lồ, nếu lại ngồi ra xa trục tâm (tăng cánh tay đòn $d$) thì moment quay của bố sẽ cực đại, khiến chiếc bập bênh đập mạnh xuống mặt đất về phía bố, không cách nào thăng bằng nằm ngang!' },
+                                { id: 'B', text: 'Người bố có sức nặng lớn hơn phải ngồi gần trục quay hơn, còn người con nhỏ gầy phải ngồi xa trục quay hơn.', isCorrect: true, feedback: '<b>Tư duy khoa học lý luận rất sắc bén!</b> Áp dụng phương trình cân bằng đòn bẩy bập bênh: $m_{\\text{bố}} \\cdot d_{\\text{bố}} = m_{\\text{con}} \\cdot d_{\\text{con}}$. Vì khối lượng người bố lớn hơn con, nên cánh tay đòn khoảng cách của bố bắt buộc phải rút ngắn lại (ngồi GẦN trục tâm) và khoảng cách của con phải kéo giãn rộng ra ngoài (ngồi XA trục tâm) để tích số hai vế đạt trạng thái đồng trị số.' },
+                                { id: 'C', text: 'Hai bố con bắt buộc phải chọn ngồi tại hai vị trí có khoảng cách cách đều tâm trục quay đối xứng tuyệt đối.', isCorrect: false, feedback: '<b>Lỗi đối xứng hình học:</b> Nếu ngồi cách đều ($d_{\\text{bố}} = d_{\\text{con}}$), moment xuôi chiều của người bố béo đè nặng hơn sẽ bẻ gãy cân bằng và bập bênh sập hoàn toàn về phía bố.' },
+                                { id: 'D', text: 'Không bao giờ có thể thiết lập trạng thái thăng bằng nằm ngang cơ học vì khối lượng của hai cơ thể quá chênh lệch.', isCorrect: false, feedback: '<b>Lỗi phủ định định luật cơ cấu đòn bẩy:</b> Bản chất của quy tắc moment đòn bẩy sinh ra là để dùng lực nhỏ (con gầy cách cánh tay đòn dài) cân bằng trực diện với lực lớn (bố béo cách cánh tay đòn ngắn).' }
+                            ],
+                            selectedOption: null
+                        },
+                        {
+                            id: 3, level: 'Vận dụng', type: 'choice',
+                            question: 'Trên một chiếc bập bênh phẳng cân bằng tĩnh học có trục quay cố định nằm ở chính giữa thanh, bạn An có khối lượng $40\\text{ kg}$ đang ngồi ở vị trí cách trục quay một đoạn $1,5\\text{ m}$. Bạn Bình có khối lượng $60\\text{ kg}$ cần phải ngồi ở vị trí cách trục quay ở phía đối diện một khoảng cách bao nhiêu mét để hệ thống bập bênh nằm ngang vững vàng?',
+                            options: [
+                                { id: 'A', text: '$2,25\\text{ m}$', isCorrect: false, feedback: '<b>Lỗi tỷ lệ nghịch đảo sai:</b> Có vẻ bạn đã thực hiện phép toán ngược $60 \\cdot 1,5 / 40 = 2,25\\text{ m}$. Phép tính này vô tình làm cho người nặng cân hơn ngồi xa tâm trục quay hơn, sai lệch hoàn toàn quy tắc đòn bẩy cơ học.' },
+                                { id: 'B', text: '$1,0\\text{ m}$', isCorrect: true, feedback: '<b>Chính xác!</b> Thiết lập phương trình quy tắc moment lực cân bằng tĩnh nằm ngang: $M_{\\text{An}} = M_{\\text{Bình}} \\Rightarrow m_{\\text{An}} \\cdot d_{\\text{An}} = m_{\\text{Bình}} \\cdot d_{\\text{Bình}}$. Thay các lường số số liệu thực tế: $40 \\cdot 1,5 = 60 \\cdot d_{\\text{Bình}} \\Rightarrow 60 = 60 \\cdot d_{\\text{Bình}} \\Rightarrow d_{\\text{Bình}} = 1,0\\text{ m}$. Người nặng cân hơn ngồi gần tâm hơn.' },
+                                { id: 'C', text: '$1,5\\text{ m}$', isCorrect: false, feedback: '<b>Lỗi áp đặt hình học phẳng:</b> Nếu Bình ngồi cách $1,5\text{ m}$ giống An, moment xuôi chiều của Bình đạt $60 \cdot 1,5 = 90\text{ N.m}$, lớn hơn hẳn moment ngược chiều của An ($60\text{ N.m}$), làm bập bênh sập nghiêng đổ về hướng Bình.' },
+                                { id: 'D', text: '$0,5\\text{ m}$', isCorrect: false, feedback: '<b>Lỗi chia sai tỉ lệ phân số:</b> Hãy cẩn thận kiểm tra lại biểu thức chia đại số toán học. Khoảng cách chuẩn xác phải là $1,0\text{ m}$.' }
+                            ],
+                            selectedOption: null
+                        },
+                        {
+                            id: 4, level: 'Vận dụng cao', type: 'input',
+                            question: 'Một thanh đòn nhẹ, cứng, có chiều dài tổng cộng là $1\\text{ m}$ được đặt một trục quay cố định đi qua chính giữa thanh đòn. Ở đầu bên trái, người ta treo một quả cầu nặng có khối lượng $m_1 = 3\\text{ kg}$ đặt ở vị trí cách trục quay một khoảng cách $d_1 = 0,4\\text{ m}$. Ở phần bên phải thanh, người ta muốn treo một quả cầu nặng khác có khối lượng $m_2 = 5\\text{ kg}$. Hãy tính toán khoảng cách hình học $d_2$ (Đơn vị: m) tính từ trục quay tâm đến vị trí treo vật $m_2$ sao cho thanh đòn bẩy đạt trạng thái cân bằng nằm ngang tuyệt đối? <br><span class="text-sm text-red-600 mt-2 block italic">*Lưu ý: Kết quả phải định dạng chính xác 4 ký tự, bao gồm cả dấu phẩy làm tròn số học thập phân (Ví dụ: 0,20 hoặc 0,24).*</span>',
+                            correctAnswer: '0,24',
+                            feedbackSuccess: '🎉 <b>Biện chứng lý luận đòn bẩy quá xuất sắc! Bạn đã làm chủ hoàn hảo phương trình cân bằng moment hệ đòn bẩy phẳng:</b><br>1. Xác định cường độ moment quay ngược chiều kim đồng hồ do quả cầu nặng 1 gây ra ở bên trái tâm trục quay: $M_1 = P_1 \\cdot d_1 = (m_1 \\cdot g) \\cdot d_1 = 3 \\cdot 10 \\cdot 0,4 = 12\\text{ N}\\cdot\\text{m}$.<br>2. Áp dụng nghiêm ngặt quy tắc cân bằng moment lực để tìm cánh tay đòn bên phải: $M_2 = M_1 \\Rightarrow (m_2 \\cdot g) \\cdot d_2 = 12 \\Rightarrow 5 \\cdot 10 \\cdot d_2 = 12 \\Rightarrow 50 \\cdot d_2 = 12$.<br>3. Khai triển toán học phép tính chia phân số: $d_2 = 12 / 50 = 0,24\\text{ m}$. Khoảng cách này hoàn toàn khả thi vì nằm trong dải nửa thanh đòn bẩy ($0,24 < 0,5\\text{ m}$). Định dạng chuỗi chuẩn gồm 4 ký tự chữ số là <b>0,24</b>.',
+                            feedbackError: '💡 <b>Hướng dẫn lập luận toán lý tháo gỡ điểm nghẽn hệ đòn bẩy phân nhánh:</b><br>1. Bước 1: Thiết lập hệ thức toán lý rút gọn triệt tiêu gia tốc g từ quy tắc cân bằng moment lực: $m_1 \\cdot d_1 = m_2 \\cdot d_2$.<br>2. Bước 2: Biến đổi biểu thức đại số để rút ra đại lượng khoảng cách cần tìm ở vế phải: $d_2 = \\frac{m_1 \\cdot d_1}{m_2}$.<br>3. Bước 3: Thay số tính toán định lượng số học: Lấy $3 \\cdot 0,4$ rồi đem chia cho hằng số khối lượng $5$. Kết quả thu được là số thập phân gọn gàng $0,24\\text{ m}$. Hãy nhập chuỗi ký tự "0,24" để phần mềm đối chiếu tự động nhé. Hãy thử lại.',
+                            studentAnswer: '',
+                            isAnswered: false,
+                            isCorrect: false
+                        }
+                    ]
+                }
+            },
+            computed: {
+                // Biến tính toán logic kiểm tra xem bập bênh đã thăng bằng nằm ngang chưa
+                isBalanced() {
+                    const m_left = this.m1_left * this.g_gravity * this.d1_left;
+                    const m_right = this.m2_right * this.g_gravity * this.d2_right;
+                    // Chấp nhận sai số làm tròn số học nhỏ dưới 0.1 N.m
+                    return Math.abs(m_left - m_right) < 0.1;
+                }
+            },
+            mounted() {
+                this.initChart();
+                this.triggerMathJax();
+            },
+            methods: {
+                // Xử lý chuyển đổi giữa các Tab linh hoạt phối hợp tự động gọi loại bỏ lỗi font công thức
+                switchTab(tabId) {
+                    this.currentTab = tabId;
+                    this.triggerMathJax();
+                    if (tabId === 'tab3' && this.myChart) {
+                        this.$nextTick(() => {
+                            this.myChart.resize(); // Chống lỗi bẹp co hẹp đồ thị của Chart.js khi dùng kết hợp v-show của Vue
+                        });
+                    }
+                },
+                // Kích hoạt MathJax quét động cập nhật các biểu thức toán cơ học quay
+                triggerMathJax() {
+                    this.$nextTick(() => {
+                        if (window.MathJax && window.MathJax.typesetPromise) {
+                            window.MathJax.typesetPromise().catch((err) => console.log('MathJax Error: ', err));
+                        }
+                    });
+                },
+                // Xác định màu sắc giao diện ô đích đến dựa trên tính đúng đắn logic của thao tác kéo thả
+                getZoneColor(zone) {
+                    if (zone.items.length === 0) return 'border-gray-300 bg-slate-50';
+                    const isAllCorrect = zone.items.every(item => item.matchId === zone.id);
+                    return isAllCorrect ? 'bg-green-100 border-green-400 text-green-950' : 'bg-red-100 border-red-400 text-red-950';
+                },
+                // Tính toán trị số Moment để cập nhật biểu đồ cột đối xứng real-time
+                generateChartData() {
+                    const m_left = this.m1_left * this.g_gravity * this.d1_left;
+                    const m_right = this.m2_right * this.g_gravity * this.d2_right;
+
+                    return {
+                        labels: ['Moment ngược chiều (Bên Trái)', 'Moment xuôi chiều (Bên Phải)'],
+                        datasets: [{
+                            label: 'Giá trị cường độ Moment lực tương ứng (N.m)',
+                            data: [m_left.toFixed(1), m_right.toFixed(1)],
+                            backgroundColor: [
+                                'rgba(59, 130, 246, 0.6)', 
+                                'rgba(239, 68, 68, 0.6)'   
+                            ],
+                            borderColor: [
+                                'rgba(59, 130, 246, 1)',
+                                'rgba(239, 68, 68, 1)'
+                            ],
+                            borderWidth: 2,
+                            barPercentage: 0.5
+                        }]
+                    };
+                },
+                // Khởi tạo đồ thị cột Chart.js so sánh hai vế cán cân moment
+                initChart() {
+                    const ctx = document.getElementById('seesawChart').getContext('2d');
+                    const chartData = this.generateChartData();
+
+                    this.myChart = Vue.markRaw(new Chart(ctx, {
+                        type: 'bar',
+                        data: chartData,
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            animation: { duration: 100, easing: 'linear' },
+                            scales: {
+                                x: { grid: { display: false } },
+                                y: { 
+                                    title: { display: true, text: 'Trị số Moment lực tác dụng M = F.d (N.m)', font: { size: 14, weight: 'bold' } },
+                                    min: 0,
+                                    max: 1700 // Giới hạn trục Y thích hợp cho tải tối đa 80kg * 10 * 2m = 1600 N.m
+                                }
+                            },
+                            plugins: {
+                                legend: { display: false }
+                            }
+                        }
+                    }));
+                },
+                // Làm mới trị số đồ thị real-time khi kéo Slider thông số người chơi
+                updateChartRealtime() {
+                    if (!this.myChart) return;
+                    const chartData = this.generateChartData();
+                    this.myChart.data.datasets[0].data = chartData.datasets[0].data;
+                    this.myChart.update();
+                },
+                // Xử lý sự kiện học sinh chọn phương án trắc nghiệm lựa chọn
+                selectOption(question, option) {
+                    question.selectedOption = option;
+                    this.triggerMathJax(); 
+                },
+                // Định cấu hình lớp màu sắc CSS dựa theo tính đúng đắn của phương án được chọn
+                getOptionClass(question, option) {
+                    if (!question.selectedOption) return 'bg-slate-50 border-gray-200 hover:border-purple-400 hover:bg-purple-50';
+                    if (question.selectedOption.id === option.id) {
+                        return option.isCorrect ? 'bg-green-100 border-green-600 text-green-900 shadow-md font-medium' : 'bg-red-100 border-red-600 text-red-900 shadow-md font-medium';
+                    }
+                    return 'bg-slate-50 border-gray-200 opacity-50';
+                },
+                // Chấm điểm tự động dạng câu hỏi nhập chuỗi số làm tròn thập phân
+                checkInput(question) {
+                    question.isAnswered = true;
+                    const processedAns = question.studentAnswer.trim().replace('.', ',');
+                    question.isCorrect = (processedAns === question.correctAnswer);
+                    this.triggerMathJax();
+                }
+            },
+            updated() {
+                this.triggerMathJax();
+            }
+        });
+
+        app.component('draggable', vuedraggable);
+        app.mount('#app');
+    </script>
+</body>
+</html>
